@@ -1,0 +1,1427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LCARS Console — Settings</title>
+<style>
+  :root {
+    --bg: #08090c;
+    --panel: #13151d;
+    --gold: #ffaa00;
+    --peach: #ff9966;
+    --lavender: #9999ff;
+    --sky: #55aaff;
+    --coral: #ff5555;
+    --text: #f3f0e8;
+    --muted: #98a0b2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 14px 14px 90px;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .lcars-header {
+    display: flex;
+    align-items: stretch;
+    margin-bottom: 14px;
+    border-radius: 18px 8px 8px 18px;
+    overflow: hidden;
+    background: var(--panel);
+    border-left: 14px solid var(--peach);
+  }
+  .lcars-header-inner {
+    padding: 12px 14px;
+    flex: 1;
+  }
+  h1 {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  #status {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .card {
+    background: var(--panel);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 12px;
+    border-left: 5px solid var(--lavender);
+  }
+  .card h2 {
+    margin: 0 0 10px;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--peach);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 8px 0;
+  }
+  .row label {
+    font-size: 14px;
+    flex: 1;
+  }
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 2px 0 8px;
+  }
+  input[type="text"], select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #303546;
+    background: #1b1e29;
+    color: var(--text);
+    font-size: 14px;
+  }
+  input[type="range"] {
+    width: 130px;
+    accent-color: var(--gold);
+  }
+  input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--gold);
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .tabs button {
+    flex: 1 1 auto;
+    min-width: 78px;
+    padding: 8px 10px;
+    border-radius: 999px;
+    border: 1px solid #303546;
+    background: #171a24;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .tabs button.on {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #000;
+  }
+  .slot-card {
+    background: #171a24;
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-left: 5px solid var(--sky);
+  }
+  .slot-card.combo { border-left-color: var(--coral); }
+  .slot-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .slot-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--gold);
+    color: #000;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+  }
+  .slot-card.combo .slot-badge {
+    background: var(--coral);
+    color: #000;
+  }
+  .item-box {
+    background: #101219;
+    border: 1px solid #262b3a;
+    border-radius: 10px;
+    padding: 9px;
+    margin-top: 8px;
+  }
+  .item-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .field-lbl {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .icon-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .icon-note {
+    width: 100%;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .icon-note.ok { color: #7ce896; }
+  .icon-note.err { color: var(--coral); }
+  .icon-preview {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: #000;
+    border: 1px solid #353b4d;
+    image-rendering: pixelated;
+    flex: 0 0 auto;
+  }
+  .mini-btn {
+    padding: 7px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--sky);
+    background: transparent;
+    color: var(--sky);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .mini-btn.active {
+    background: var(--sky);
+    color: #000;
+  }
+  .emoji-drawer {
+    width: 100%;
+    margin-top: 6px;
+    padding: 8px;
+    border-radius: 8px;
+    background: #171a24;
+    border: 1px solid #303546;
+  }
+  .emoji-input-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .emoji-input-row input[type="text"] {
+    width: 90px;
+    flex: 0 0 90px;
+    text-align: center;
+    font-size: 18px;
+    padding: 5px 6px;
+  }
+  .emoji-style-btn {
+    padding: 6px 9px;
+    border-radius: 999px;
+    border: 1px solid #3e455c;
+    background: #101219;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .emoji-style-btn.on {
+    border-color: var(--gold);
+    background: var(--gold);
+    color: #000;
+  }
+  .emoji-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .emoji-chip {
+    width: 32px;
+    height: 30px;
+    padding: 0;
+    border-radius: 6px;
+    border: 1px solid #303546;
+    background: #101219;
+    color: var(--text);
+    font-size: 16px;
+    line-height: 28px;
+    text-align: center;
+  }
+  .sticky-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(8, 9, 12, 0.96);
+    border-top: 2px solid var(--peach);
+    padding: 10px 14px;
+    display: flex;
+    gap: 8px;
+  }
+  .btn-primary {
+    flex: 2;
+    padding: 12px;
+    border-radius: 999px;
+    border: none;
+    background: var(--gold);
+    color: #000;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .btn-clear-all {
+    width: 100%;
+    padding: 13px;
+    border-radius: 999px;
+    border: 2px solid var(--coral);
+    background: rgba(255, 85, 85, 0.12);
+    color: var(--coral);
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+  <div class="lcars-header">
+    <div class="lcars-header-inner">
+      <h1>LCARS Console</h1>
+      <p id="status">Connecting to watch…</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>System Behavior</h2>
+    <div class="row">
+      <label for="perKeyMenus">Unique menu per Quick Launch key</label>
+      <input type="checkbox" id="perKeyMenus">
+    </div>
+    <p class="hint">Detect Tap UP/DOWN, Hold UP/SELECT/DOWN/BACK, and Combo UP+DOWN / BACK+UP natively offline to show a distinct menu per Quick Launch trigger.</p>
+
+    <div class="row">
+      <label for="backTimeout">Auto-exit timeout (<span id="backTimeoutVal">10s</span>)</label>
+      <input type="range" id="backTimeout" min="0" max="30" step="1" value="10">
+    </div>
+    <p class="hint">Active automatically whenever BACK is assigned an action/submenu (0 = off).</p>
+
+    <div class="row">
+      <label for="doubleBackExit">Double-click BACK to exit immediately</label>
+      <input type="checkbox" id="doubleBackExit">
+    </div>
+
+    <div class="row">
+      <label for="alwaysAutoExit">Always auto-exit even if BACK = Exit</label>
+      <input type="checkbox" id="alwaysAutoExit">
+    </div>
+
+    <div class="row">
+      <label for="enableBackChords">Add Back Chords</label>
+      <input type="checkbox" id="enableBackChords">
+    </div>
+    <p class="hint">Enable BACK+UP, BACK+SELECT, and BACK+DOWN chord triggers on the watch (with a live B+ shift view) and in the profile editors below. Off by default for a cleaner look.</p>
+
+    <div class="row">
+      <label for="showUnassignedChords">Show unassigned chords</label>
+      <input type="checkbox" id="showUnassignedChords">
+    </div>
+    <p class="hint">Display unassigned chord pills on screen. Assigned chords always show, and physical button chords always work.</p>
+
+    <div class="row">
+      <label for="comboWindow">Combo hold window (<span id="comboWindowVal">220ms</span>)</label>
+      <input type="range" id="comboWindow" min="100" max="400" step="20" value="220">
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Quick Launch Profiles</h2>
+    <div class="tabs" id="profileTabs"></div>
+    <div class="row">
+      <div style="flex:1">
+        <span class="field-lbl">Profile Header Title (max 11 chars)</span>
+        <input type="text" id="profileName" maxlength="11" placeholder="LCARS 47">
+      </div>
+    </div>
+    <p class="hint">All actions start unassigned when fresh. You can assign slots here or right on the watch by pressing/tapping any unassigned slot.</p>
+    <div id="slotsContainer"></div>
+  </div>
+
+  <div class="card" style="border-left-color: var(--coral);">
+    <h2 style="color: var(--coral);">Maintenance</h2>
+    <p class="hint">Remove all button, combo, submenu, and custom icon assignments across every Quick Launch profile.</p>
+    <button class="btn-clear-all" id="clearAllBtn" type="button">Clear All Assignments</button>
+  </div>
+
+  <div class="sticky-bar">
+    <button class="btn-primary" id="saveBtn">Sync to Watch</button>
+  </div>
+
+<script>
+(function () {
+  var PROFILE_LABELS = [
+    'Default', 'Tap UP', 'Tap DN', 'Hold UP', 'Hold SEL', 'Hold DN', 'Hold BACK',
+    'UP+DN', 'BACK+UP'
+  ];
+  var SLOT_META = [
+    { idx: 1, name: 'UP Button',        combo: false, backCombo: false },
+    { idx: 2, name: 'SELECT Button',    combo: false, backCombo: false },
+    { idx: 3, name: 'DOWN Button',      combo: false, backCombo: false },
+    { idx: 0, name: 'BACK Button',      combo: false, backCombo: false },
+    { idx: 4, name: 'Combo: UP + DOWN', combo: true,  backCombo: false },
+    { idx: 5, name: 'Combo: UP + SEL',  combo: true,  backCombo: false },
+    { idx: 6, name: 'Combo: SEL + DN',  combo: true,  backCombo: false },
+    { idx: 7, name: 'Combo: BACK + UP',  combo: true, backCombo: true },
+    { idx: 8, name: 'Combo: BACK + SEL', combo: true, backCombo: true },
+    { idx: 9, name: 'Combo: BACK + DN',  combo: true, backCombo: true }
+  ];
+  var BUILTIN_ICONS = [
+    'Generic App', 'Alarms', 'Weather', 'Health', 'Workout', 'Music',
+    'Notifications', 'Settings', 'Timeline', 'Quiet Time', 'Airplane',
+    'Backlight', 'Timer', 'Compass', 'Home', 'Starfleet Delta',
+    'Submenu Dots', 'Back Arrow', 'Touch', 'Watchface'
+  ];
+  var PALETTE_NAMES = [
+    'Gold / Amber', 'Peach / Terracotta', 'Lavender / Slate', 'Sky Blue',
+    'Coral / Alert', 'Mint / Olive', 'Bright Amber', 'Hull Silver'
+  ];
+
+  var MAX_CUSTOM_ICONS = 16;
+  var QUICK_EMOJIS = [
+    '★', '⚡', '♫', '☎', '✈', '☕', '⏱', '⚙', '🏠', '🔦',
+    '🏃', '❤', '🚀', '🔥', '📷', '🎮', '🎵', '⏰', '📅', '💬'
+  ];
+
+  var state = {
+    config: null,
+    customIcons: {},
+    lockerApps: [],
+    builtinTargets: {},
+    pluginActions: [],
+    iconNotes: {},
+    openEmojiKey: null,
+    emojiStyleByKey: {},
+    activeProfile: 0
+  };
+
+  var statusEl = document.getElementById('status');
+
+  function setStatus(msg) {
+    statusEl.textContent = msg;
+  }
+
+  function refKey(ref) {
+    return ref.profileIdx + ':' + ref.slotIdx + ':' + ref.subIdx;
+  }
+
+  function getItemByRef(ref) {
+    if (!state.config || !state.config.profiles[ref.profileIdx]) return null;
+    var sl = state.config.profiles[ref.profileIdx].slots[ref.slotIdx];
+    if (!sl) return null;
+    return ref.subIdx < 0 ? sl.header : (sl.subs ? sl.subs[ref.subIdx] : null);
+  }
+
+  // Convert RGB (0..255) to Pebble GColor8 ARGB byte (0xC0 | r2<<4 | g2<<2 | b2)
+  function rgbToPebble8(r, g, b) {
+    var r2 = Math.min(3, Math.round(r / 85));
+    var g2 = Math.min(3, Math.round(g / 85));
+    var b2 = Math.min(3, Math.round(b / 85));
+    return 0xC0 | (r2 << 4) | (g2 << 2) | b2;
+  }
+
+  // Quantize an HTMLImageElement into either 24x24 1-bit mask or 20x20 4-bpp palettized bitmap
+  function quantizeImage(img, tintable) {
+    var size = tintable ? 24 : 20;
+    var canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    var ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, size, size);
+    ctx.drawImage(img, 0, 0, size, size);
+    var px = ctx.getImageData(0, 0, size, size).data;
+
+    if (tintable) {
+      var hasTransparency = false;
+      for (var ti = 0; ti < size * size; ti++) {
+        if (px[ti * 4 + 3] < 200) { hasTransparency = true; break; }
+      }
+      var rowBytes = Math.ceil(size / 8);
+      var bytes = new Array(rowBytes * size).fill(0);
+      for (var y = 0; y < size; y++) {
+        for (var x = 0; x < size; x++) {
+          var off = (y * size + x) * 4;
+          var a = px[off + 3];
+          var lum = px[off] * 0.3 + px[off + 1] * 0.59 + px[off + 2] * 0.11;
+          var isInk = hasTransparency ? (a > 96) : (lum < 180);
+          if (isInk) {
+            bytes[y * rowBytes + (x >> 3)] |= (0x80 >> (x & 7));
+          }
+        }
+      }
+      return { w: size, h: size, bpp: 1, data: bytes, previewUrl: canvas.toDataURL() };
+    }
+
+    // 4-bpp palettized (index 0 = transparent, 1..15 = top 15 Pebble8 colors)
+    var counts = {};
+    var mapped = new Array(size * size).fill(0);
+    for (var i = 0; i < size * size; i++) {
+      var a4 = px[i * 4 + 3];
+      if (a4 < 96) {
+        mapped[i] = 0;
+      } else {
+        var p8 = rgbToPebble8(px[i * 4], px[i * 4 + 1], px[i * 4 + 2]);
+        mapped[i] = p8;
+        counts[p8] = (counts[p8] || 0) + 1;
+      }
+    }
+    var sorted = Object.keys(counts).map(Number).sort(function (a, b) {
+      return counts[b] - counts[a];
+    }).slice(0, 15);
+    if (sorted.length === 0) sorted = [0xFF];
+
+    var palette = new Array(16).fill(0);
+    for (var k = 0; k < sorted.length; k++) palette[k + 1] = sorted[k];
+
+    function nearestIndex(p8) {
+      if (p8 === 0) return 0;
+      var exact = palette.indexOf(p8);
+      if (exact > 0) return exact;
+      var r1 = (p8 >> 4) & 3, g1 = (p8 >> 2) & 3, b1 = p8 & 3;
+      var best = 1, bestDist = 999;
+      for (var pi = 1; pi <= sorted.length; pi++) {
+        var c = palette[pi];
+        var dr = r1 - ((c >> 4) & 3);
+        var dg = g1 - ((c >> 2) & 3);
+        var db = b1 - (c & 3);
+        var d = dr * dr + dg * dg + db * db;
+        if (d < bestDist) { bestDist = d; best = pi; }
+      }
+      return best;
+    }
+
+    var rowB = Math.ceil(size / 2);
+    var pixBytes = new Array(rowB * size).fill(0);
+    for (var py = 0; py < size; py++) {
+      for (var pxIdx = 0; pxIdx < size; pxIdx++) {
+        var ci = nearestIndex(mapped[py * size + pxIdx]) & 0x0F;
+        var byteIdx = py * rowB + (pxIdx >> 1);
+        if ((pxIdx & 1) === 0) pixBytes[byteIdx] |= (ci << 4);
+        else pixBytes[byteIdx] |= ci;
+      }
+    }
+    return {
+      w: size,
+      h: size,
+      bpp: 4,
+      data: palette.concat(pixBytes),
+      previewUrl: canvas.toDataURL()
+    };
+  }
+
+  function buildMonoPreviewUrl(bytes, size) {
+    var prev = document.createElement('canvas');
+    prev.width = size;
+    prev.height = size;
+    var pctx = prev.getContext('2d');
+    pctx.fillStyle = '#000000';
+    pctx.fillRect(0, 0, size, size);
+    pctx.fillStyle = '#ffaa00';
+    var rowBytes = Math.ceil(size / 8);
+    for (var y = 0; y < size; y++) {
+      for (var x = 0; x < size; x++) {
+        if (bytes[y * rowBytes + (x >> 3)] & (0x80 >> (x & 7))) {
+          pctx.fillRect(x, y, 1, 1);
+        }
+      }
+    }
+    return prev.toDataURL();
+  }
+
+  function extractFirstGlyph(raw) {
+    var s = (raw || '').trim();
+    if (!s) return '';
+    if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+      try {
+        var seg = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+        var it = seg.segment(s)[Symbol.iterator]();
+        var first = it.next();
+        if (first && first.value && first.value.segment) return first.value.segment;
+      } catch (e) {}
+    }
+    return Array.from(s).slice(0, 2).join('');
+  }
+
+  // Render any emoji or monochrome Unicode symbol into a crisp auto-cropped 24x24 1-bit mask
+  function renderMonoEmojiIcon(rawText, style) {
+    var glyph = extractFirstGlyph(rawText);
+    if (!glyph) return null;
+
+    var hi = 64;
+    var src = document.createElement('canvas');
+    src.width = hi;
+    src.height = hi;
+    var sctx = src.getContext('2d');
+
+    function drawGlyphToSrc(text, preferSymbolFont) {
+      sctx.clearRect(0, 0, hi, hi);
+      sctx.textAlign = 'center';
+      sctx.textBaseline = 'middle';
+      sctx.fillStyle = '#000000';
+      sctx.font = preferSymbolFont
+        ? '46px "Apple Symbols", "Segoe UI Symbol", "Noto Sans Symbols 2", "Apple Color Emoji", "Noto Color Emoji", sans-serif'
+        : '46px "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", "Apple Symbols", sans-serif';
+      sctx.fillText(text, hi / 2, hi / 2 + 2);
+      var d = sctx.getImageData(0, 0, hi, hi).data;
+      var minX = hi, minY = hi, maxX = -1, maxY = -1, count = 0;
+      for (var y = 0; y < hi; y++) {
+        for (var x = 0; x < hi; x++) {
+          if (d[(y * hi + x) * 4 + 3] > 40) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+            count++;
+          }
+        }
+      }
+      return count > 0 ? { minX: minX, minY: minY, maxX: maxX, maxY: maxY } : null;
+    }
+
+    var bbox = null;
+    var useTextVariant = (style === 'solid');
+    if (useTextVariant) {
+      // Strip emoji presentation selector and try monochrome text presentation (\uFE0E) first
+      var base = glyph.replace(/\uFE0F/g, '');
+      var textCandidate = base.indexOf('\uFE0E') >= 0 ? base : (base + '\uFE0E');
+      bbox = drawGlyphToSrc(textCandidate, true);
+    }
+    if (!bbox) {
+      bbox = drawGlyphToSrc(glyph, false);
+    }
+    if (!bbox) return null;
+
+    var size = 24;
+    var dst = document.createElement('canvas');
+    dst.width = size;
+    dst.height = size;
+    var dctx = dst.getContext('2d');
+    dctx.clearRect(0, 0, size, size);
+
+    var bw = Math.max(1, bbox.maxX - bbox.minX + 1);
+    var bh = Math.max(1, bbox.maxY - bbox.minY + 1);
+    var maxDim = size - 2; // 1px breathing room around edges
+    var scale = Math.min(maxDim / bw, maxDim / bh);
+    var dw = Math.max(1, Math.round(bw * scale));
+    var dh = Math.max(1, Math.round(bh * scale));
+    var dx = Math.floor((size - dw) / 2);
+    var dy = Math.floor((size - dh) / 2);
+    dctx.drawImage(src, bbox.minX, bbox.minY, bw, bh, dx, dy, dw, dh);
+
+    var px = dctx.getImageData(0, 0, size, size).data;
+    var rowBytes = Math.ceil(size / 8);
+    var bytes = new Array(rowBytes * size).fill(0);
+
+    // Measure luminance spread across opaque pixels for Detail mode
+    var minLum = 255, maxLum = 0, opaqueCount = 0;
+    for (var i = 0; i < size * size; i++) {
+      var a0 = px[i * 4 + 3];
+      if (a0 > 80) {
+        var l0 = px[i * 4] * 0.3 + px[i * 4 + 1] * 0.59 + px[i * 4 + 2] * 0.11;
+        if (l0 < minLum) minLum = l0;
+        if (l0 > maxLum) maxLum = l0;
+        opaqueCount++;
+      }
+    }
+    var useDetail = (style === 'detail') && opaqueCount > 0 && (maxLum - minLum >= 45);
+    var lumCut = minLum + (maxLum - minLum) * 0.58;
+
+    function isOpaque(x, y) {
+      if (x < 0 || y < 0 || x >= size || y >= size) return false;
+      return px[(y * size + x) * 4 + 3] > 80;
+    }
+
+    for (var y2 = 0; y2 < size; y2++) {
+      for (var x2 = 0; x2 < size; x2++) {
+        var off = (y2 * size + x2) * 4;
+        var a = px[off + 3];
+        if (a <= 80) continue;
+        var ink = true;
+        if (useDetail) {
+          var lum = px[off] * 0.3 + px[off + 1] * 0.59 + px[off + 2] * 0.11;
+          var onBoundary = !isOpaque(x2 - 1, y2) || !isOpaque(x2 + 1, y2) ||
+                           !isOpaque(x2, y2 - 1) || !isOpaque(x2, y2 + 1);
+          ink = onBoundary || (lum <= lumCut);
+        }
+        if (ink) {
+          bytes[y2 * rowBytes + (x2 >> 3)] |= (0x80 >> (x2 & 7));
+        }
+      }
+    }
+
+    return {
+      w: size,
+      h: size,
+      bpp: 1,
+      glyph: glyph,
+      style: style,
+      data: bytes,
+      previewUrl: buildMonoPreviewUrl(bytes, size)
+    };
+  }
+
+  function isCustomSlotReferenced(slotIdx) {
+    if (!state.config || !state.config.profiles) return false;
+    var targetId = 128 + slotIdx;
+    for (var p = 0; p < state.config.profiles.length; p++) {
+      var prof = state.config.profiles[p];
+      if (!prof || !prof.slots) continue;
+      for (var s = 0; s < prof.slots.length; s++) {
+        var sl = prof.slots[s];
+        if (!sl || !sl.kind) continue;
+        if (sl.header && sl.header.iconId === targetId) return true;
+        if (sl.kind === 2 && sl.subs) {
+          for (var i = 0; i < sl.subs.length; i++) {
+            if (sl.subs[i] && sl.subs[i].iconId === targetId) return true;
+          }
+        }
+      }
+    }
+    return false;
+  }
+
+  function allocateCustomIconSlot(uuidOrKey) {
+    // 1. Reuse existing slot for same key
+    var keys = Object.keys(state.customIcons);
+    for (var i = 0; i < keys.length; i++) {
+      if (state.customIcons[keys[i]] && state.customIcons[keys[i]].key === uuidOrKey) {
+        return parseInt(keys[i], 10);
+      }
+    }
+    // 2. Pick first free slot 0..MAX_CUSTOM_ICONS-1
+    for (var slot = 0; slot < MAX_CUSTOM_ICONS; slot++) {
+      if (!state.customIcons[String(slot)]) return slot;
+    }
+    // 3. Reclaim an unreferenced slot before overwriting the last slot
+    for (var r = 0; r < MAX_CUSTOM_ICONS; r++) {
+      if (!isCustomSlotReferenced(r)) return r;
+    }
+    return MAX_CUSTOM_ICONS - 1;
+  }
+
+  function applyDownloadedIcon(uuid, ref, sourceName, title, tintable, dataUrl, forceShowIcon, onDone) {
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var liveItem = getItemByRef(ref);
+        if (!liveItem) {
+          onDone(false, 'Slot changed before icon loaded');
+          return;
+        }
+        var q = quantizeImage(img, !!tintable);
+        var slot = allocateCustomIconSlot(uuid.toLowerCase());
+        q.key = uuid.toLowerCase();
+        var prefix = sourceName ? (sourceName + ': ') : 'Store: ';
+        q.label = title ? (prefix + title) : (prefix + '#' + (slot + 1));
+        state.customIcons[String(slot)] = q;
+        liveItem.iconId = 128 + slot;
+        if (forceShowIcon && liveItem.displayMode === 2) {
+          liveItem.displayMode = 0;
+        }
+        onDone(true, 'Loaded ' + q.label + ' — tap Sync to Watch to apply');
+      } catch (err) {
+        onDone(false, 'Icon decode error: ' + err);
+      }
+    };
+    img.onerror = function () {
+      onDone(false, 'Could not decode downloaded icon image');
+    };
+    img.src = dataUrl;
+  }
+
+  function findLockerAppName(uuid) {
+    var low = (uuid || '').toLowerCase();
+    for (var i = 0; i < state.lockerApps.length; i++) {
+      if (state.lockerApps[i] && state.lockerApps[i].uuid &&
+          state.lockerApps[i].uuid.toLowerCase() === low) {
+        return state.lockerApps[i].name || '';
+      }
+    }
+    return '';
+  }
+
+  // Priority 1: Lookup real icon via PKJS proxy (checks permitted Pebble & Rebble stores)
+  function lookupAppstoreIcon(uuid, ref, forceShowIcon, onDone) {
+    var rk = refKey(ref);
+    if (!uuid || uuid.indexOf('__') === 0) {
+      onDone(false);
+      return;
+    }
+    var liveItem = getItemByRef(ref);
+    if (!liveItem) {
+      onDone(false);
+      return;
+    }
+    // Check if this UUID is a built-in system app/shortcut (not on Appstore)
+    var bKeys = Object.keys(state.builtinTargets);
+    for (var i = 0; i < bKeys.length; i++) {
+      var bt = state.builtinTargets[bKeys[i]];
+      if (bt && bt.uuid && bt.uuid.toLowerCase() === uuid.toLowerCase()) {
+        liveItem.iconId = bt.icon || 0;
+        liveItem.builtinTarget = parseInt(bKeys[i], 10);
+        state.iconNotes[rk] = { ok: true, text: 'Using built-in system icon (' + bt.name + ')' };
+        onDone(true, 'Matched built-in system icon');
+        return;
+      }
+    }
+
+    var appName = findLockerAppName(uuid) || liveItem.label || '';
+    state.iconNotes[rk] = { ok: false, text: 'Searching Pebble & Rebble stores…' };
+    setStatus('Searching Pebble & Rebble stores for ' + (appName || uuid.slice(0, 8)) + '…');
+    renderSlots();
+
+    function finish(ok, msg) {
+      state.iconNotes[rk] = { ok: ok, text: msg || (ok ? 'Store icon selected' : 'Using fallback icon') };
+      onDone(ok, msg);
+    }
+
+    if (typeof Pebble !== 'undefined' && typeof Pebble.sendMessage === 'function') {
+      Pebble.sendMessage('pkjs', { type: 'fetchAppIcon', uuid: uuid, appName: appName }).then(function (res) {
+        if (!res || !res.ok || !res.dataUrl) {
+          finish(false, (res && res.error ? res.error : 'Store lookup failed') + ' — using local icon');
+          return;
+        }
+        applyDownloadedIcon(uuid, ref, res.source, res.title, res.tintable, res.dataUrl, forceShowIcon, finish);
+      }).catch(function (err) {
+        finish(false, 'PKJS fetch failed (' + err + ') — using local icon');
+      });
+      return;
+    }
+
+    // Direct browser preview fallback (try Pebble then Rebble Algolia)
+    fetch('https://appstore-api.repebble.com/api/v1/apps/uuid/' + encodeURIComponent(uuid.toLowerCase()))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (json) {
+        var app = json && json.data ? json.data[0] : json;
+        if (!app || app.error) return null;
+        var url = (app.icon_image && (app.icon_image['48x48'] || app.icon_image['28x28'])) ||
+                  (app.list_image && (app.list_image['80x80'] || app.list_image['144x144'])) || '';
+        return url ? { source: 'Pebble', title: app.title, tintable: !!app.icon_tintable, url: url } : null;
+      })
+      .catch(function () { return null; })
+      .then(function (found) {
+        if (found) return found;
+        return fetch('https://7683ow76eq-dsn.algolia.net/1/indexes/rebble-appstore-production/query', {
+          method: 'POST',
+          headers: {
+            'X-Algolia-Application-Id': '7683OW76EQ',
+            'X-Algolia-API-Key': '252f4938082b8693a8a9fc0157d1d24f',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ query: uuid.toLowerCase(), hitsPerPage: 5 })
+        }).then(function (r) { return r.ok ? r.json() : null; }).then(function (rj) {
+          var hits = (rj && rj.hits) || [];
+          for (var k = 0; k < hits.length; k++) {
+            if (hits[k].uuid && hits[k].uuid.toLowerCase() === uuid.toLowerCase()) {
+              var u = (typeof hits[k].icon_image === 'string' && hits[k].icon_image) ||
+                      (typeof hits[k].list_image === 'string' && hits[k].list_image) || '';
+              if (u) return { source: 'Rebble', title: hits[k].title, tintable: false, url: u };
+            }
+          }
+          return null;
+        }).catch(function () { return null; });
+      })
+      .then(function (found) {
+        if (!found) { finish(false, 'Not found on Pebble or Rebble — using local icon'); return; }
+        fetch(found.url)
+          .then(function (ir) { return ir.ok ? ir.blob() : null; })
+          .then(function (blob) {
+            if (!blob) { finish(false, 'Icon download failed'); return; }
+            var reader = new FileReader();
+            reader.onload = function () {
+              applyDownloadedIcon(uuid, ref, found.source, found.title, found.tintable, reader.result, forceShowIcon, finish);
+            };
+            reader.readAsDataURL(blob);
+          })
+          .catch(function () { finish(false, 'Icon blocked — using local icon'); });
+      });
+  }
+
+  function encodeTargetValue(item) {
+    if (!item || !item.targetType || item.targetType === 'none') return 'none|';
+    if (item.targetType === 'plugin') return 'plugin|' + item.pluginUuid + '|' + item.actionName;
+    if (item.targetType === 'previous') return 'previous|__PREVIOUS__';
+    if (item.targetType === 'exit') return 'exit|__EXIT__';
+    return item.targetType + '|' + (item.uuid || '');
+  }
+
+  function buildTargetOptions(selectEl, currentVal) {
+    selectEl.innerHTML = '';
+    function addOpt(parent, val, lbl) {
+      var o = document.createElement('option');
+      o.value = val;
+      o.textContent = lbl;
+      parent.appendChild(o);
+    }
+    addOpt(selectEl, 'none|', '— None / Unassigned —');
+
+    var grpSys = document.createElement('optgroup');
+    grpSys.label = 'Built-in Watch Apps';
+    var grpShort = document.createElement('optgroup');
+    grpShort.label = 'System Shortcuts & Navigation';
+    Object.keys(state.builtinTargets).forEach(function (id) {
+      var b = state.builtinTargets[id];
+      if (!b) return;
+      if (b.kind === 'system') addOpt(grpSys, 'app|' + b.uuid, b.name);
+      else if (b.kind === 'shortcut') addOpt(grpShort, 'shortcut|' + b.uuid, b.name);
+      else if (b.kind === 'action') addOpt(grpShort, 'previous|__PREVIOUS__', b.name);
+      else if (b.kind === 'local') addOpt(grpShort, 'exit|__EXIT__', b.name);
+    });
+    selectEl.appendChild(grpSys);
+    selectEl.appendChild(grpShort);
+
+    if (state.lockerApps.length > 0) {
+      var grpApps = document.createElement('optgroup');
+      grpApps.label = 'Installed Watchapps';
+      var grpFaces = document.createElement('optgroup');
+      grpFaces.label = 'Installed Watchfaces';
+      state.lockerApps.forEach(function (a) {
+        if (a.type === 'watchface') addOpt(grpFaces, 'app|' + a.uuid, a.name);
+        else addOpt(grpApps, 'app|' + a.uuid, a.name);
+      });
+      if (grpApps.children.length) selectEl.appendChild(grpApps);
+      if (grpFaces.children.length) selectEl.appendChild(grpFaces);
+    }
+
+    if (state.pluginActions.length > 0) {
+      var grpPl = document.createElement('optgroup');
+      grpPl.label = 'Plugin Actions';
+      state.pluginActions.forEach(function (pa) {
+        addOpt(grpPl, 'plugin|' + pa.pluginUuid + '|' + pa.actionName, pa.pluginName + ': ' + pa.actionName);
+      });
+      selectEl.appendChild(grpPl);
+    }
+
+    selectEl.value = currentVal;
+  }
+
+  function renderItemEditor(item, ref, titleText, isSubmenuHeader) {
+    var box = document.createElement('div');
+    box.className = 'item-box';
+
+    var hdr = document.createElement('div');
+    hdr.className = 'field-lbl';
+    hdr.style.color = '#ffaa00';
+    hdr.textContent = titleText;
+    box.appendChild(hdr);
+
+    if (!isSubmenuHeader) {
+      var tgtLbl = document.createElement('span');
+      tgtLbl.className = 'field-lbl';
+      tgtLbl.textContent = 'Target App / Shortcut / Action';
+      box.appendChild(tgtLbl);
+
+      var tgtSel = document.createElement('select');
+      buildTargetOptions(tgtSel, encodeTargetValue(item));
+      box.appendChild(tgtSel);
+
+      tgtSel.onchange = function () {
+        var parts = tgtSel.value.split('|');
+        item.targetType = parts[0] || 'none';
+        item.uuid = parts[1] || '';
+        item.pluginUuid = parts[0] === 'plugin' ? (parts[1] || '') : '';
+        item.actionName = parts[0] === 'plugin' ? (parts[2] || '') : '';
+        item.builtinTarget = 0;
+
+        // Auto-fill label from selected option unless user typed a custom label
+        var optText = tgtSel.options[tgtSel.selectedIndex] ? tgtSel.options[tgtSel.selectedIndex].textContent : '';
+        if (!item.customLabel && item.targetType !== 'none') {
+          item.label = optText.replace(/^.*:\s*/, '').toUpperCase().slice(0, 11);
+          lblInput.value = item.label;
+        }
+        if (item.targetType === 'previous') { item.builtinTarget = 16; item.iconId = 17; renderSlots(); }
+        else if (item.targetType === 'exit') { item.builtinTarget = 17; item.iconId = 17; renderSlots(); }
+        else if (item.uuid) {
+          lookupAppstoreIcon(item.uuid, ref, false, function (ok, msg) {
+            if (msg) setStatus(msg);
+            renderSlots();
+          });
+        } else {
+          renderSlots();
+        }
+      };
+    }
+
+    var grid = document.createElement('div');
+    grid.className = 'item-grid';
+
+    // Label
+    var colLbl = document.createElement('div');
+    colLbl.innerHTML = '<span class="field-lbl">Label (custom or auto)</span>';
+    var lblInput = document.createElement('input');
+    lblInput.type = 'text';
+    lblInput.maxLength = 11;
+    lblInput.value = item.label || '';
+    lblInput.placeholder = 'AUTO';
+    lblInput.oninput = function () {
+      item.label = lblInput.value.toUpperCase();
+      item.customLabel = lblInput.value.trim().length > 0;
+    };
+    colLbl.appendChild(lblInput);
+    grid.appendChild(colLbl);
+
+    // Display mode
+    var colMode = document.createElement('div');
+    colMode.innerHTML = '<span class="field-lbl">Display Mode</span>';
+    var modeSel = document.createElement('select');
+    ['Icon + Label', 'Icon Only', 'Label Only'].forEach(function (m, i) {
+      var o = document.createElement('option');
+      o.value = String(i);
+      o.textContent = m;
+      modeSel.appendChild(o);
+    });
+    modeSel.value = String(item.displayMode || 0);
+    modeSel.onchange = function () { item.displayMode = parseInt(modeSel.value, 10); };
+    colMode.appendChild(modeSel);
+    grid.appendChild(colMode);
+
+    // Color
+    var colColor = document.createElement('div');
+    colColor.innerHTML = '<span class="field-lbl">LCARS / DS9 Color</span>';
+    var colorSel = document.createElement('select');
+    PALETTE_NAMES.forEach(function (c, i) {
+      var o = document.createElement('option');
+      o.value = String(i);
+      o.textContent = c;
+      colorSel.appendChild(o);
+    });
+    colorSel.value = String(item.colorId || 0);
+    colorSel.onchange = function () { item.colorId = parseInt(colorSel.value, 10); };
+    colColor.appendChild(colorSel);
+    grid.appendChild(colColor);
+
+    // Icon Source dropdown (lists all downloaded/custom icons + built-in icons)
+    var colIcon = document.createElement('div');
+    colIcon.innerHTML = '<span class="field-lbl">Icon Source</span>';
+    var iconSel = document.createElement('select');
+    var customKeys = Object.keys(state.customIcons).sort(function (a, b) { return Number(a) - Number(b); });
+    if (customKeys.length > 0) {
+      var grpCustom = document.createElement('optgroup');
+      grpCustom.label = 'Downloaded & Custom Icons';
+      customKeys.forEach(function (k) {
+        var ciObj = state.customIcons[k];
+        if (!ciObj) return;
+        var slotNum = parseInt(k, 10);
+        var co = document.createElement('option');
+        co.value = String(128 + slotNum);
+        co.textContent = '★ ' + (ciObj.label || ('Custom Icon #' + (slotNum + 1)));
+        grpCustom.appendChild(co);
+      });
+      iconSel.appendChild(grpCustom);
+    }
+    var grpBuilt = document.createElement('optgroup');
+    grpBuilt.label = 'Built-in LCARS Icons';
+    BUILTIN_ICONS.forEach(function (nm, i) {
+      var o = document.createElement('option');
+      o.value = String(i);
+      o.textContent = nm;
+      grpBuilt.appendChild(o);
+    });
+    iconSel.appendChild(grpBuilt);
+    iconSel.value = String(item.iconId || 0);
+    iconSel.onchange = function () { item.iconId = parseInt(iconSel.value, 10); renderSlots(); };
+    colIcon.appendChild(iconSel);
+    grid.appendChild(colIcon);
+
+    box.appendChild(grid);
+
+    // Icon actions: preview + fetch real Appstore icon + upload custom image + inline status
+    var iconRow = document.createElement('div');
+    iconRow.className = 'icon-row';
+
+    if (item.iconId >= 128) {
+      var ci = state.customIcons[String(item.iconId - 128)];
+      if (ci && ci.previewUrl) {
+        var prev = document.createElement('img');
+        prev.className = 'icon-preview';
+        prev.src = ci.previewUrl;
+        iconRow.appendChild(prev);
+      }
+    }
+
+    if (!isSubmenuHeader && item.uuid && item.uuid.indexOf('__') !== 0) {
+      var fetchBtn = document.createElement('button');
+      fetchBtn.type = 'button';
+      fetchBtn.className = 'mini-btn';
+      fetchBtn.textContent = 'Fetch Store Icon';
+      fetchBtn.onclick = function () {
+        lookupAppstoreIcon(item.uuid, ref, true, function (ok, msg) {
+          setStatus(msg || (ok ? 'Icon fetched' : 'Fallback icon used'));
+          renderSlots();
+        });
+      };
+      iconRow.appendChild(fetchBtn);
+    }
+
+    var fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = 'image/*';
+    fileInput.style.display = 'none';
+    fileInput.onchange = function () {
+      var f = fileInput.files && fileInput.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var liveItem = getItemByRef(ref);
+          if (!liveItem) return;
+          var q = quantizeImage(img, false);
+          var slot = allocateCustomIconSlot('upload_' + f.name + '_' + Date.now());
+          q.key = 'upload_' + slot;
+          q.label = 'Custom: ' + f.name.replace(/\.[^.]+$/, '').slice(0, 14);
+          state.customIcons[String(slot)] = q;
+          liveItem.iconId = 128 + slot;
+          if (liveItem.displayMode === 2) liveItem.displayMode = 0;
+          state.iconNotes[refKey(ref)] = { ok: true, text: 'Imported "' + f.name + '" — tap Sync to Watch' };
+          setStatus('Imported custom icon "' + f.name + '"');
+          renderSlots();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(f);
+    };
+    var upBtn = document.createElement('button');
+    upBtn.type = 'button';
+    upBtn.className = 'mini-btn';
+    upBtn.textContent = 'Import Icon…';
+    upBtn.onclick = function () { fileInput.click(); };
+    iconRow.appendChild(upBtn);
+    iconRow.appendChild(fileInput);
+
+    var rk = refKey(ref);
+    var emojiOpen = (state.openEmojiKey === rk);
+    var emojiBtn = document.createElement('button');
+    emojiBtn.type = 'button';
+    emojiBtn.className = 'mini-btn' + (emojiOpen ? ' active' : '');
+    emojiBtn.textContent = emojiOpen ? 'Hide Emoji' : 'Emoji Icon…';
+    emojiBtn.onclick = function () {
+      state.openEmojiKey = emojiOpen ? null : rk;
+      renderSlots();
+    };
+    iconRow.appendChild(emojiBtn);
+
+    if (emojiOpen) {
+      var curStyle = state.emojiStyleByKey[rk] || 'solid';
+      var existingCustom = (item.iconId >= 128) ? state.customIcons[String(item.iconId - 128)] : null;
+      var initialGlyph = (existingCustom && existingCustom.glyph) ? existingCustom.glyph : '';
+      if (existingCustom && existingCustom.style && !state.emojiStyleByKey[rk]) {
+        curStyle = existingCustom.style;
+      }
+
+      var drawer = document.createElement('div');
+      drawer.className = 'emoji-drawer';
+
+      function applyEmoji(rawGlyph, styleName) {
+        var liveItem = getItemByRef(ref);
+        if (!liveItem) return;
+        var res = renderMonoEmojiIcon(rawGlyph, styleName);
+        if (!res) {
+          state.iconNotes[rk] = { ok: false, text: 'Enter an emoji or symbol first.' };
+          renderSlots();
+          return;
+        }
+        var key = 'emoji_' + res.glyph + '_' + styleName;
+        var slot = allocateCustomIconSlot(key);
+        res.key = key;
+        res.label = 'Emoji: ' + res.glyph + (styleName === 'detail' ? ' (detail)' : '');
+        state.customIcons[String(slot)] = res;
+        liveItem.iconId = 128 + slot;
+        if (liveItem.displayMode === 2) liveItem.displayMode = 0;
+        state.emojiStyleByKey[rk] = styleName;
+        state.iconNotes[rk] = { ok: true, text: 'Monochrome emoji ' + res.glyph + ' ready — tap Sync to Watch' };
+        setStatus('Set monochrome emoji icon ' + res.glyph);
+        renderSlots();
+      }
+
+      var inRow = document.createElement('div');
+      inRow.className = 'emoji-input-row';
+
+      var emojiInput = document.createElement('input');
+      emojiInput.type = 'text';
+      emojiInput.placeholder = '🚀';
+      emojiInput.value = initialGlyph;
+      inRow.appendChild(emojiInput);
+
+      var useBtn = document.createElement('button');
+      useBtn.type = 'button';
+      useBtn.className = 'mini-btn';
+      useBtn.textContent = 'Use';
+      useBtn.onclick = function () { applyEmoji(emojiInput.value, curStyle); };
+      inRow.appendChild(useBtn);
+
+      var solidBtn = document.createElement('button');
+      solidBtn.type = 'button';
+      solidBtn.className = 'emoji-style-btn' + (curStyle === 'solid' ? ' on' : '');
+      solidBtn.textContent = 'Solid';
+      solidBtn.onclick = function () {
+        state.emojiStyleByKey[rk] = 'solid';
+        if (emojiInput.value.trim()) applyEmoji(emojiInput.value, 'solid');
+        else renderSlots();
+      };
+      inRow.appendChild(solidBtn);
+
+      var detailBtn = document.createElement('button');
+      detailBtn.type = 'button';
+      detailBtn.className = 'emoji-style-btn' + (curStyle === 'detail' ? ' on' : '');
+      detailBtn.textContent = 'Detail';
+      detailBtn.onclick = function () {
+        state.emojiStyleByKey[rk] = 'detail';
+        if (emojiInput.value.trim()) applyEmoji(emojiInput.value, 'detail');
+        else renderSlots();
+      };
+      inRow.appendChild(detailBtn);
+
+      drawer.appendChild(inRow);
+
+      var gridEl = document.createElement('div');
+      gridEl.className = 'emoji-grid';
+      QUICK_EMOJIS.forEach(function (em) {
+        var chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'emoji-chip';
+        chip.textContent = em;
+        chip.onclick = function () { applyEmoji(em, curStyle); };
+        gridEl.appendChild(chip);
+      });
+      drawer.appendChild(gridEl);
+      iconRow.appendChild(drawer);
+    }
+
+    var note = state.iconNotes[rk];
+    if (note && note.text) {
+      var noteEl = document.createElement('div');
+      noteEl.className = 'icon-note ' + (note.ok ? 'ok' : 'err');
+      noteEl.textContent = note.text;
+      iconRow.appendChild(noteEl);
+    }
+
+    box.appendChild(iconRow);
+    return box;
+  }
+
+  function renderTabs() {
+    var tabs = document.getElementById('profileTabs');
+    tabs.innerHTML = '';
+    PROFILE_LABELS.forEach(function (lbl, idx) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = lbl;
+      if (idx === state.activeProfile) btn.className = 'on';
+      btn.onclick = function () {
+        state.activeProfile = idx;
+        renderTabs();
+        renderSlots();
+      };
+      tabs.appendChild(btn);
+    });
+  }
+
+  function renderSlots() {
+    if (!state.config) return;
+    var prof = state.config.profiles[state.activeProfile];
+    var nameInput = document.getElementById('profileName');
+    nameInput.value = prof.name || '';
+    nameInput.oninput = function () { prof.name = nameInput.value.toUpperCase(); };
+
+    var container = document.getElementById('slotsContainer');
+    container.innerHTML = '';
+
+    var showBackChords = !!(state.config.globals && state.config.globals.enableBackChords);
+
+    SLOT_META.forEach(function (meta) {
+      if (meta.backCombo && !showBackChords) return;
+      var slot = prof.slots[meta.idx];
+      if (!slot) return;
+      var card = document.createElement('div');
+      card.className = 'slot-card' + (meta.combo ? ' combo' : '');
+
+      var head = document.createElement('div');
+      head.className = 'slot-head';
+      var badge = document.createElement('span');
+      badge.className = 'slot-badge';
+      badge.textContent = meta.name;
+      head.appendChild(badge);
+
+      var kindSel = document.createElement('select');
+      kindSel.style.width = 'auto';
+      kindSel.innerHTML =
+        '<option value="0">' + (meta.idx === 0 ? 'Exit Launcher (Default)' : 'Unassigned') + '</option>' +
+        '<option value="1">Direct App / Action</option>' +
+        '<option value="2">Submenu Circle (up to 3)</option>';
+      kindSel.value = String(slot.kind || 0);
+      kindSel.onchange = function () {
+        slot.kind = parseInt(kindSel.value, 10);
+        renderSlots();
+      };
+      head.appendChild(kindSel);
+      card.appendChild(head);
+
+      if (slot.kind === 1) {
+        card.appendChild(renderItemEditor(slot.header,
+          { profileIdx: state.activeProfile, slotIdx: meta.idx, subIdx: -1 },
+          'Direct Slot Target', false));
+      } else if (slot.kind === 2) {
+        card.appendChild(renderItemEditor(slot.header,
+          { profileIdx: state.activeProfile, slotIdx: meta.idx, subIdx: -1 },
+          'Submenu Circle Appearance', true));
+        var subLabels = ['Sub-Item 1 (UP / Top)', 'Sub-Item 2 (SELECT / Mid)', 'Sub-Item 3 (DOWN / Bot)'];
+        for (var si = 0; si < 3; si++) {
+          card.appendChild(renderItemEditor(slot.subs[si],
+            { profileIdx: state.activeProfile, slotIdx: meta.idx, subIdx: si },
+            subLabels[si], false));
+        }
+      }
+      container.appendChild(card);
+    });
+  }
+
+  function bindGlobals() {
+    var g = state.config.globals;
+    var perKey = document.getElementById('perKeyMenus');
+    var backTo = document.getElementById('backTimeout');
+    var backToVal = document.getElementById('backTimeoutVal');
+    var dblBack = document.getElementById('doubleBackExit');
+    var alwaysTo = document.getElementById('alwaysAutoExit');
+    var enableBack = document.getElementById('enableBackChords');
+    var showUnassigned = document.getElementById('showUnassignedChords');
+    var comboWin = document.getElementById('comboWindow');
+    var comboWinVal = document.getElementById('comboWindowVal');
+
+    perKey.checked = !!g.perKeyMenus;
+    backTo.value = String(g.backTimeoutSec || 0);
+    backToVal.textContent = g.backTimeoutSec ? (g.backTimeoutSec + 's') : 'Off';
+    dblBack.checked = !!g.doubleBackExit;
+    alwaysTo.checked = !!g.alwaysAutoExit;
+    enableBack.checked = !!g.enableBackChords;
+    showUnassigned.checked = !!g.showUnassignedChords;
+    comboWin.value = String(g.comboWindowMs || 220);
+    comboWinVal.textContent = (g.comboWindowMs || 220) + 'ms';
+
+    perKey.onchange = function () { g.perKeyMenus = perKey.checked; };
+    backTo.oninput = function () {
+      g.backTimeoutSec = parseInt(backTo.value, 10);
+      backToVal.textContent = g.backTimeoutSec ? (g.backTimeoutSec + 's') : 'Off';
+    };
+    dblBack.onchange = function () { g.doubleBackExit = dblBack.checked; };
+    alwaysTo.onchange = function () { g.alwaysAutoExit = alwaysTo.checked; };
+    enableBack.onchange = function () {
+      g.enableBackChords = enableBack.checked;
+      renderSlots();
+    };
+    showUnassigned.onchange = function () { g.showUnassignedChords = showUnassigned.checked; };
+    comboWin.oninput = function () {
+      g.comboWindowMs = parseInt(comboWin.value, 10);
+      comboWinVal.textContent = g.comboWindowMs + 'ms';
+    };
+  }
+
+  document.getElementById('saveBtn').onclick = function () {
+    if (!state.config || typeof Pebble === 'undefined') return;
+    setStatus('Syncing menus & icons to watch…');
+    Pebble.sendMessage('pkjs', {
+      type: 'saveConfig',
+      config: state.config,
+      customIcons: state.customIcons
+    }).then(function () {
+      setStatus('Synced to watch.');
+    });
+  };
+
+  document.getElementById('clearAllBtn').onclick = function () {
+    if (typeof Pebble === 'undefined') return;
+    if (!window.confirm('Clear all assignments across every Quick Launch profile?')) return;
+    setStatus('Clearing all assignments on watch…');
+    Pebble.sendMessage('pkjs', { type: 'clearAll' }).then(function (reply) {
+      state.config = reply.config;
+      state.customIcons = reply.customIcons || {};
+      bindGlobals();
+      renderTabs();
+      renderSlots();
+      setStatus('All assignments cleared.');
+    });
+  };
+
+  if (typeof Pebble !== 'undefined') {
+    Pebble.addEventListener('message', function (ev) {
+      if (!ev.data) return;
+      if (ev.data.type === 'apps') {
+        state.lockerApps = ev.data.lockerApps || [];
+        state.pluginActions = ev.data.pluginActions || [];
+        renderSlots();
+      } else if (ev.data.type === 'configUpdated' && ev.data.config) {
+        state.config = ev.data.config;
+        bindGlobals();
+        renderTabs();
+        renderSlots();
+        setStatus('Updated from watch assignment.');
+      }
+    });
+
+    var pingTimer = null;
+    function startSettingsHeartbeat() {
+      if (pingTimer) clearInterval(pingTimer);
+      pingTimer = setInterval(function () {
+        if (!document.hidden) {
+          Pebble.sendMessage('pkjs', { type: 'settingsPing' }).catch(function () {});
+        }
+      }, 15000);
+    }
+    function notifySettingsClosed() {
+      if (pingTimer) { clearInterval(pingTimer); pingTimer = null; }
+      try { Pebble.sendMessage('pkjs', { type: 'settingsClosed' }).catch(function () {}); } catch (e) {}
+    }
+    window.addEventListener('pagehide', notifySettingsClosed);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) {
+        Pebble.sendMessage('pkjs', { type: 'settingsPing' }).catch(function () {});
+        startSettingsHeartbeat();
+      }
+    });
+
+    Pebble.addEventListener('ready', function (ev) {
+      if (ev.target !== 'pkjs') return;
+      startSettingsHeartbeat();
+      Pebble.sendMessage('pkjs', { type: 'init' }).then(function (reply) {
+        state.config = reply.config;
+        state.customIcons = reply.customIcons || {};
+        state.lockerApps = reply.lockerApps || [];
+        state.builtinTargets = reply.builtinTargets || {};
+        state.pluginActions = reply.pluginActions || [];
+        setStatus('Connected — ' + state.lockerApps.length + ' locker app(s) discovered.');
+        bindGlobals();
+        renderTabs();
+        renderSlots();
+      });
+    });
+  } else {
+    setStatus('Preview mode (open inside the Pebble mobile app to sync).');
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+{
+  "name": "lcars-launcher",
+  "author": "Buck",
+  "version": "0.1.0",
+  "keywords": ["pebble-app"],
+  "private": true,
+  "dependencies": {},
+  "pebble": {
+    "displayName": "LCARS Console",
+    "uuid": "c47a1308-9e2b-4d61-b5f0-8a3c2e7d1901",
+    "projectType": "native",
+    "sdkVersion": "3",
+    "enableMultiJS": true,
+    "targetPlatforms": ["gabbro", "emery", "flint"],
+    "watchapp": {
+      "watchface": false
+    },
+    "capabilities": ["configurable"],
+    "manifestVersion": 2,
+    "configPage": "config.html",
+    "usesPermissions": [
+      {
+        "name": "LaunchApps",
+        "reason": "To launch your chosen watchapps, watchfaces, and system shortcuts.",
+        "required": true
+      },
+      {
+        "name": "ReadApps",
+        "reason": "To list installed apps on your watch for menu setup.",
+        "required": true
+      },
+      {
+        "name": "Internet",
+        "parameters": {
+          "domains": ["appstore-api.repebble.com", "assets.repebble.com"]
+        },
+        "reason": "To fetch app icons from the Pebble App Store.",
+        "required": false
+      },
+      {
+        "name": "Internet",
+        "parameters": {
+          "domains": ["7683ow76eq-dsn.algolia.net", "appstore-api.rebble.io", "assets2.rebble.io"]
+        },
+        "reason": "To fetch app icons from the Rebble App Store.",
+        "required": false
+      }
+    ],
+    "messageKeys": [
+      "KEY_TRIGGER_ACTION",
+      "KEY_TRIGGER_BUILTIN",
+      "KEY_GLOBAL_CFG",
+      "KEY_PROFILE_NAME",
+      "KEY_SLOT_PACK",
+      "KEY_CLEAR_PROFILE",
+      "KEY_CLEAR_ICONS",
+      "KEY_ICON_META",
+      "KEY_ICON_DATA",
+      "KEY_CATALOG_START",
+      "KEY_CATALOG_ITEM",
+      "KEY_WATCH_ASSIGN",
+      "KEY_SETTINGS_OPEN",
+      "KEY_HELLO",
+      "KEY_SYNC_DONE"
+    ],
+    "resources": {
+      "media": [
+        { "type": "font", "name": "FONT_TNG_14", "file": "fonts/TNG_Monitors.ttf", "characterRegex": "[0-9A-Za-z:/°.+\\- ]" },
+        { "type": "font", "name": "FONT_TNG_18", "file": "fonts/TNG_Monitors.ttf", "characterRegex": "[0-9A-Za-z:/°.+\\- ]" },
+        { "type": "font", "name": "FONT_TNG_22", "file": "fonts/TNG_Monitors.ttf", "characterRegex": "[0-9A-Za-z:/°.+\\- ]" },
+        { "type": "font", "name": "FONT_DS9_14", "file": "fonts/DS9_Credits.ttf", "pixelHeight": 14, "characterRegex": "[0-9A-Za-z:/°.+\\- ]" },
+        { "type": "font", "name": "FONT_DS9_18", "file": "fonts/DS9_Credits.ttf", "pixelHeight": 18, "characterRegex": "[0-9A-Za-z:/°.+\\- ]" }
+      ]
+    }
+  }
+}
