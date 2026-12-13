@@ -549,12 +549,8 @@ void input_set_active(bool active) {
 }
 
 void input_reconfigure(Window *window) {
-  cancel_chord_timer();
-  cancel_back_double_timer();
-  s_held_mask = 0;
-  s_multi_seen = false;
-  s_combo_fired = false;
-  s_swallow_back_up = false;
+  // Keep the press in progress: the firmware still delivers the raw up after the click
+  // config is re-applied, so a press that spans a phone sync message must still fire.
   if (!model_back_chords_enabled()) {
     s_back_shift_locked = false;
   }

@@ -265,6 +265,12 @@ static void inbox_received_handler(DictionaryIterator *iter, void *context) {
   }
 
   if (model_handle_inbox(iter)) {
+    // The installed-app catalog only feeds the Assign Picker; PKJS resends it on every launch.
+    if (dict_find(iter, MESSAGE_KEY_KEY_CATALOG_START) ||
+        dict_find(iter, MESSAGE_KEY_KEY_CATALOG_ITEM)) {
+      if (assign_picker_is_open()) assign_picker_refresh_catalog();
+      return;
+    }
     s_state.profile = model_resolve_profile(model_detect_launch_profile());
     if (s_state.open_submenu_slot >= 0) {
       const LauncherSlot *sl = model_get_slot(s_state.profile, (SlotId)s_state.open_submenu_slot);
